@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FlavorForge FridgeRescue - turn the ingredients in your fridge into delicious meals and cut food waste.">
+    <meta name="theme-color" content="#102B24">
+    <title>FlavorForge | FridgeRescue</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍲%3C/text%3E%3C/svg%3E">
+    <script>
+        // Apply saved theme before first paint (avoids a flash)
+        try {
+            var t = localStorage.getItem("ff-theme");
+            if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-required">
+
+<a class="skip-link" href="#pantry">Skip to content</a>
+
+<!-- ============ AUTH ============ -->
+<div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+        <a class="logo auth-logo" href="#">Flavor<span>Forge.</span></a>
+        <p class="auth-kicker">YOUR PERSONAL KITCHEN ASSISTANT</p>
+        <h1 id="authHeading">Welcome back</h1>
+        <p class="auth-description" id="authDescription">Log in to discover recipes made from what you have.</p>
+
+        <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="loginTab" role="tab">Log in</button>
+            <button type="button" class="auth-tab" id="signupTab" role="tab">Create account</button>
+        </div>
+
+        <form id="authForm" novalidate>
+            <label for="authName" id="nameLabel" hidden>Your name</label>
+            <input id="authName" type="text" placeholder="Your name" autocomplete="name" hidden>
+
+            <label for="authEmail">Email address</label>
+            <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+            <label for="authPassword">Password</label>
+            <div class="password-wrap">
+                <input id="authPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="current-password" required>
+                <button type="button" id="togglePassword" class="eye-btn" aria-label="Show password">👁</button>
+            </div>
+            <div class="strength" id="strength" hidden><span></span><span></span><span></span><span></span><em id="strengthLabel"></em></div>
+
+            <label class="remember"><input type="checkbox" id="rememberMe" checked> Keep me signed in on this device</label>
+
+            <button class="primary-btn auth-submit" id="authSubmit" type="submit">Log in</button>
+            <button class="ghost-btn demo-btn" id="demoLogin" type="button">✨ Try the demo account</button>
+            <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-note">New here? If you log in with an email that has no account yet, we'll create one for you. Accounts are stored privately in this browser only.</p>
+    </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<header class="navbar" id="navbar">
+    <a class="logo" href="#home">Flavor<span>Forge.</span></a>
+    <nav id="mainNav" aria-label="Main">
+        <a href="#home" data-spy="home">Home</a>
+        <a href="#pantry" data-spy="pantry">My Ingredients</a>
+        <a href="#recipes" data-spy="recipes">Explore Recipes</a>
+        <a href="#favorites" data-spy="favorites">Favorites</a>
+        <a href="#kitchen" data-spy="kitchen">My Kitchen</a>
+        <a href="#" class="mobile-logout" id="mobileLogout">Log out</a>
+    </nav>
+    <div class="nav-account">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button type="button" class="icon-btn cart-btn" id="cartButton" aria-label="Open shopping list" title="Shopping list">🛒<span class="badge" id="cartBadge" hidden>0</span></button>
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span id="signedInLabel" class="signed-in"></span>
+        <button type="button" id="logoutButton" class="logout-btn">Log out</button>
+        <button type="button" class="icon-btn menu-btn" id="menuToggle" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+</header>
+
+<main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="eyebrow">✦ YOUR PERSONAL AI-INSPIRED CHEF</span>
+            <h1>Less waste.<br><span>More taste.</span></h1>
+            <p>Turn the ingredients sitting in your fridge into something extraordinary. Select what you have, flag what needs using up, and discover your next meal.</p>
+            <div class="hero-cta">
+                <a href="#pantry" class="primary-btn">Find My Recipes ↗</a>
+                <button type="button" class="ghost-btn light" id="surpriseHero">🎲 Surprise me</button>
+            </div>
+            <div class="hero-stats">
+                <div><strong data-count="recipes">0</strong><small>Recipe ideas</small></div>
+                <div><strong data-count="ingredients">0</strong><small>Ingredients tracked</small></div>
+                <div><strong>0</strong><small>Food wasted</small></div>
+            </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+            <div class="plate">
+                <span class="plate-main">🍲</span>
+                <span class="orbit o1">🍅</span><span class="orbit o2">🥕</span><span class="orbit o3">🧅</span>
+                <span class="orbit o4">🥚</span><span class="orbit o5">🧀</span><span class="orbit o6">🌶️</span>
+            </div>
+            <div class="floating-card">
+                <span>✦ FRIDGE RESCUE</span>
+                <strong>Good food deserves<br>another chance.</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how reveal" aria-label="How it works">
+        <div class="how-step"><b>1</b><div><h3>Pick your ingredients</h3><p>Tap what's in your fridge or type your own.</p></div></div>
+        <div class="how-step"><b>2</b><div><h3>Flag what's expiring</h3><p>Mark items with ⏰ and we'll rank recipes that use them first.</p></div></div>
+        <div class="how-step"><b>3</b><div><h3>Cook with guidance</h3><p>Step-by-step cooking mode with timers and smart swaps.</p></div></div>
+    </section>
+
+    <!-- ============ PANTRY ============ -->
+    <section class="pantry section" id="pantry">
+        <div class="section-heading reveal">
+            <span class="eyebrow">01 / YOUR PANTRY</span>
+            <h2>What's in your fridge?</h2>
+            <p>Select the ingredients you already have. Basic staples like salt, oil and spices are assumed.</p>
+        </div>
+
+        <div class="ingredient-box reveal">
+            <div class="ingredient-top">
+                <h3>Choose ingredients</h3>
+                <span id="selectedCount" aria-live="polite">0 selected</span>
+            </div>
+
+            <div class="presets" id="presets" aria-label="Quick starts">
+                <span class="presets-label">Quick start:</span>
+            </div>
+
+            <div class="pantry-filter">
+                <input id="chipSearch" type="search" placeholder="Filter ingredients (e.g. tom)…" aria-label="Filter ingredients">
+                <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Ingredient categories"></div>
+            </div>
+
+            <div class="ingredient-tags" id="ingredientTags"></div>
+
+            <div class="custom-search">
+                <input id="customIngredient" type="text" list="ingredientList" placeholder="Add your own ingredient..." autocomplete="off" aria-label="Add your own ingredient">
+                <datalist id="ingredientList"></datalist>
+                <button id="addIngredient" type="button">+ Add</button>
+            </div>
+
+            <div class="selected-head">
+                <strong>Your pantry</strong>
+                <span class="hint">Tap ⏰ to flag items that need using up first</span>
+                <button type="button" class="link-btn" id="clearPantry">Clear all</button>
+            </div>
+            <div class="selected-list" id="selectedList">Select ingredients to get started.</div>
+
+            <button class="primary-btn search-btn" id="findRecipes" type="button">Discover My Recipes ↗</button>
+        </div>
+    </section>
+
+    <!-- ============ RECIPES ============ -->
+    <section class="recipes section" id="recipes">
+        <div class="section-heading reveal">
+            <span class="eyebrow">02 / DISCOVER</span>
+            <h2>Your recipe collection.</h2>
+            <p>Recipes ranked by how many ingredients you already own.</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="search-wrap">
+                <input id="recipeSearch" type="search" placeholder="Search recipes, cuisines or ingredients…" aria-label="Search recipes">
+            </div>
+            <label class="sort-wrap">Sort
+                <select id="sortSelect">
+                    <option value="match">Best match</option>
+                    <option value="time">Quickest</option>
+                    <option value="missing">Fewest missing</option>
+                    <option value="protein">Most protein</option>
+                    <option value="kcal">Lightest</option>
+                    <option value="az">A – Z</option>
+                </select>
+            </label>
+            <button type="button" class="ghost-btn" id="surprise">🎲 Surprise me</button>
+        </div>
+
+        <div class="filters" id="filters" role="group" aria-label="Recipe filters">
+            <button class="filter active" data-diet="all">All Recipes</button>
+            <button class="filter" data-diet="veg">🟢 Vegetarian</button>
+            <button class="filter" data-diet="vegan">🌱 Vegan</button>
+            <button class="filter" data-diet="nonveg">🔴 Non-veg</button>
+            <span class="filter-sep"></span>
+            <button class="filter toggle" data-toggle="quick" aria-pressed="false">⚡ Under 20 min</button>
+            <button class="filter toggle" data-toggle="easy" aria-pressed="false">Easy only</button>
+            <button class="filter toggle" data-toggle="protein" aria-pressed="false">💪 High protein</button>
+            <button class="filter toggle" data-toggle="ready" aria-pressed="false">✅ Can cook now</button>
+        </div>
+
+        <p class="results-summary" id="resultsSummary" aria-live="polite"></p>
+        <div id="recipeResults" class="recipe-grid"></div>
+    </section>
+
+    <!-- ============ FAVORITES ============ -->
+    <section class="favorites section" id="favorites">
+        <div class="section-heading reveal">
+            <span class="eyebrow">03 / YOUR COLLECTION</span>
+            <h2>Saved with love.</h2>
+            <p>Your favorite recipes, all in one place.</p>
+        </div>
+        <div id="favoriteResults" class="recipe-grid"></div>
+    </section>
+
+    <!-- ============ KITCHEN ============ -->
+    <section class="kitchen section" id="kitchen">
+        <div class="section-heading reveal">
+            <span class="eyebrow">04 / YOUR IMPACT</span>
+            <h2>My Kitchen.</h2>
+            <p>Every meal you cook from what you already own keeps food out of the bin.</p>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="kitchen-cols">
+            <div class="panel">
+                <h3>Recently cooked</h3>
+                <div id="cookedList" class="cooked-list"></div>
+            </div>
+            <div class="panel">
+                <h3>Shopping list</h3>
+                <div id="kitchenCart" class="cooked-list"></div>
+                <button type="button" class="ghost-btn" id="openCart2">Open shopping list</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <a class="logo" href="#home">Flavor<span>Forge.</span></a>
+    <p>Made for smarter kitchens and happier plates.</p>
+    <small>© 2026 FlavorForge | FridgeRescue Hackathon Project</small>
+</footer>
+
+<!-- ============ RECIPE MODAL ============ -->
+<div class="modal" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-content" id="modalContent">
+        <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<!-- ============ COOKING MODE ============ -->
+<div class="cook-overlay" id="cookMode" role="dialog" aria-modal="true" aria-label="Cooking mode" aria-hidden="true">
+    <div class="cook-inner">
+        <div class="cook-top">
+            <div><span class="eyebrow">COOKING MODE</span><h2 id="cookTitle"></h2></div>
+            <div class="cook-top-actions">
+                <button type="button" class="ghost-btn light" id="cookSpeak" aria-pressed="false">🔊 Read aloud</button>
+                <button type="button" class="ghost-btn light" id="cookExit">✕ Exit</button>
+            </div>
+        </div>
+        <div class="cook-progress"><span id="cookBar"></span></div>
+        <div class="cook-step" id="cookStep"></div>
+        <div class="cook-nav">
+            <button type="button" class="ghost-btn light" id="cookPrev">← Back</button>
+            <span id="cookCount"></span>
+            <button type="button" class="primary-btn" id="cookNext">Next →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SHOPPING DRAWER ============ -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping list" aria-hidden="true">
+    <div class="drawer-head">
+        <h3>🛒 Shopping list</h3>
+        <button type="button" class="close-btn static" id="closeCart" aria-label="Close shopping list">×</button>
+    </div>
+    <form class="cart-add" id="cartForm">
+        <input id="cartInput" type="text" placeholder="Add an item…" aria-label="Add item to shopping list" autocomplete="off">
+        <button type="submit">Add</button>
+    </form>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="drawer-actions">
+        <button type="button" class="primary-btn" id="cartToPantry">Bought → add to pantry</button>
+        <div class="row">
+            <button type="button" class="ghost-btn" id="cartCopy">Copy list</button>
+            <button type="button" class="ghost-btn" id="cartClear">Clear list</button>
+        </div>
+    </div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<button type="button" class="to-top" id="toTop" aria-label="Back to top" hidden>↑</button>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
